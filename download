@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <h1>Historik</h1>
+  <p>Alle gemte lønperioder kan åbnes og printes igen.</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Lønperiode</th><th>Antal registreringer</th><th>Normal</th><th>OT 50%</th><th>OT 100%</th><th></th></tr></thead>
+    <tbody>{% for p in periods %}
+      <tr><td>{{ p.start.strftime('%d-%m-%Y') }} til {{ p.end.strftime('%d-%m-%Y') }}</td><td>{{ p.count }}</td><td>{{ p.totals.normal_h }}</td><td>{{ p.totals.ot50_h }}</td><td>{{ p.totals.ot100_h }}</td><td><a class="btn" href="{{ url_for('print_sheet', period=p.start.isoformat()) }}" target="_blank">Print</a> <a class="btn" href="{{ url_for('index', period=p.start.isoformat()) }}">Åbn</a></td></tr>
+    {% else %}<tr><td colspan="6">Der er ikke gemt nogen timesedler endnu.</td></tr>{% endfor %}</tbody>
+  </table></div>
+</section>
+{% endblock %}

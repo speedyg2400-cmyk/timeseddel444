@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="card">
+  <div class="period-head">
+    <a class="btn" href="{{ url_for('index', period=prev_start.isoformat()) }}">← Forrige lønperiode</a>
+    <div><h1>Timeseddel</h1><p>{{ start.strftime('%d-%m-%Y') }} til {{ end.strftime('%d-%m-%Y') }}</p></div>
+    <a class="btn" href="{{ url_for('index', period=next_start.isoformat()) }}">Næste lønperiode →</a>
+  </div>
+  <form method="post" class="grid-form">
+    <label>Dato<input type="date" name="work_date" required min="{{ start.isoformat() }}" max="{{ end.isoformat() }}"></label>
+    <label>Stemplet ind<input type="time" name="clock_in" step="900" required></label>
+    <label>Stemplet ud<input type="time" name="clock_out" step="900" required></label>
+    <label>Pause i minutter<input type="number" name="break_minutes" min="0" step="15" value="30"></label>
+    <label>Overtid 50% fra<input type="time" name="ot50_from" step="900"></label>
+    <label>Overtid 50% til<input type="time" name="ot50_to" step="900"></label>
+    <label>Overtid 100% fra<input type="time" name="ot100_from" step="900"></label>
+    <label>Overtid 100% til<input type="time" name="ot100_to" step="900"></label>
+    <label class="wide">Bemærkning<input type="text" name="note" placeholder="Valgfrit"></label>
+    <button class="primary" type="submit">Gem dag</button>
+  </form>
+</section>
+
+<section class="card">
+  <div class="actions no-print">
+    <a class="primary" href="{{ url_for('print_sheet', period=start.isoformat()) }}" target="_blank">Åbn printvenlig timeseddel</a>
+  </div>
+  <div class="table-wrap">
+  <table>
+    <thead><tr><th>Dato</th><th>Ind</th><th>Ud</th><th>Pause</th><th>Normal</th><th>OT 50%</th><th>OT 100%</th><th>Bemærkning</th><th class="no-print"></th></tr></thead>
+    <tbody>
+      {% for e in entries %}
+      <tr><td>{{ e.date_dk }}</td><td>{{ e.clock_in }}</td><td>{{ e.clock_out }}</td><td>{{ e.break_h }}</td><td>{{ e.normal_h }}</td><td>{{ e.ot50_h }}</td><td>{{ e.ot100_h }}</td><td>{{ e.note or '' }}</td><td class="no-print"><form method="post" action="{{ url_for('delete_entry', entry_id=e.id) }}" onsubmit="return confirm('Slet registrering?')"><button>Slet</button></form></td></tr>
+      {% else %}<tr><td colspan="9">Ingen registreringer endnu i denne lønperiode.</td></tr>{% endfor %}
+    </tbody>
+    <tfoot><tr><th colspan="3">I alt</th><th>{{ totals.break_h }}</th><th>{{ totals.normal_h }}</th><th>{{ totals.ot50_h }}</th><th>{{ totals.ot100_h }}</th><th colspan="2"></th></tr></tfoot>
+  </table>
+  </div>
+</section>
+{% endblock %}
